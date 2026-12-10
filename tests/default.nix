@@ -1,0 +1,130 @@
+# Evaluates the module in a throwaway Home Manager configuration and checks
+# the files and settings it produces. Run with `nix flake check`.
+{
+  pkgs,
+  home-manager,
+  self,
+}:
+let
+  inherit (pkgs) lib;
+
+  # Stand-in for the delta-nix package, which only exists on Linux.
+  fakeDelta = pkgs.runCommand "delta-0.0.0" { version = "0.0.0"; } ''
+    mkdir -p $out/bin $out/share/applications
+    printf '#!/bin/sh\necho delta\n' > $out/bin/delta
+    chmod +x $out/bin/delta
+    touch $out/share/applications/delta.desktop
+  '';
+
+  mkHome =
+    aiConfig:
+    home-manager.lib.homeManagerConfiguration {
+      pkgs = import pkgs.path {
+        inherit (pkgs.stdenv.hostPlatform) system;
+        config.allowUnfree = true;
+      };
+      modules = [
+        self.homeManagerModules.default
+        # Imported twice on purpose: a consumer may import it from several
+        # aspects, which must not cause duplicate option declarations.
+        self.homeManagerModules.default
+        {
+          home = {
+            username = "test";
+            homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/test" else "/home/test";
+            stateVersion = "26.11";
+          };
+          ai = aiConfig;
+        }
+      ];
+    };
+
+  enabled = mkHome {
+    claude = {
+      enable = true;
+      settings.model = "opus";
+    };
+    delta = {
+      enable = true;
+      package = fakeDelta;
+    };
+  };
+
+  disabled = mkHome { };
+
+  cfg = enabled.config;
+  claude = cfg.programs.claude-code;
+  pkgNames = map lib.getName cfg.home.packages;
+
+  assertions = [
+    {
+      ok = claude.enable && claude.mutableSettings;
+      msg = "claude-code enabled with mutable settings";
+    }
+    {
+      ok = claude.configDir == "${cfg.home.homeDirectory}/.claude";
+      msg = "configDir is ~/.claude";
+    }
+    {
+      ok =
+        claude.settings.attribution == {
+          commit = "";
+          pr = "";
+        };
+      msg = "attribution defaults are set";
+    }
+    {
+      ok = claude.settings.model == "opus";
+      msg = "ai.claude.settings is merged in";
+    }
+    {
+      ok = cfg.home.activation ? claudeCodeSettings;
+      msg = "settings.json merge runs on activation";
+    }
+    {
+      ok = builtins.elem "zed-delta" pkgNames;
+      msg = "zed-delta is installed when a package is given";
+    }
+    {
+      ok = builtins.elem "claude-usage-tracker" pkgNames == pkgs.stdenv.hostPlatform.isDarwin;
+      msg = "claude-usage-tracker only on macOS";
+    }
+    {
+      ok = !disabled.config.programs.claude-code.enable;
+      msg = "nothing is enabled by default";
+    }
+  ];
+
+  failed = lib.filter (a: !a.ok) assertions;
+
+  zedDelta = lib.findFirst (p: lib.getName p == "zed-delta") null cfg.home.packages;
+in
+{
+  eval =
+    if failed == [ ] then
+      pkgs.runCommand "ai-config-eval" { } "touch $out"
+    else
+      throw "ai-config checks failed:\n${lib.concatMapStringsSep "\n" (a: "- ${a.msg}") failed}";
+
+  # The files Home Manager links into ~/.claude must match content/ exactly.
+  files = pkgs.runCommand "ai-config-files" { } ''
+    set -eu
+    home=${cfg.home-files}
+    for dir in agents commands rules; do
+      for f in ${self.lib.content}/$dir/*.md; do
+        cmp "$f" "$home/.claude/$dir/$(basename "$f")"
+      done
+    done
+    # settings.json is merged at activation, never linked.
+    test ! -e "$home/.claude/settings.json"
+    touch $out
+  '';
+
+  delta = pkgs.runCommand "ai-config-delta" { } ''
+    set -eu
+    test "$(${zedDelta}/bin/zed-delta)" = delta
+    test ! -e ${zedDelta}/bin/delta
+    test -e ${zedDelta}/share/applications/delta.desktop
+    touch $out
+  '';
+}
