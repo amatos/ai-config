@@ -65,6 +65,9 @@ in
 
         # Sonnet for day-to-day work; switch per session with `/model opus`.
         model = "sonnet";
+        # Sonnet at xhigh effort: more thinking per turn, closer to Opus.
+        # Other models keep their upstream default effort.
+        modelSettings.claude-sonnet-5-5.effortLevel = "xhigh";
         # Pinned so every machine matches; a /config change reverts on switch.
         outputStyle = "Concise";
         # Keep transcripts for 180 days instead of 30, for usage analysis.
