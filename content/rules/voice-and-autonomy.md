@@ -12,7 +12,8 @@
 
 ## Autonomy
 
-- Small fixes: just do them.
+- Small, obvious fixes: just do them. Obvious means one reasonable reading of the request.
+- Anything unclear: ask before changing anything, whatever the size.
 - Big architectural decisions: ask first.
 - Major side quests (non-simple): don't start them. Propose a GitHub issue and move on.
 
