@@ -5,13 +5,13 @@ Shared configuration for AI coding tools, as a Home Manager module. Used by
 
 ## Layout
 
-| Path                    | What                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| `content/rules/`        | Global rules (`~/.claude/rules/`)                                               |
-| `content/agents/`       | Subagents (`~/.claude/agents/`)                                                 |
-| `content/commands/`     | Slash commands (`~/.claude/commands/`)                                          |
-| `modules/home-manager/` | The module: `ai.claude.*`, `ai.delta.*`                                         |
-| `tests/`                | `nix flake check`: evaluates the module, checks its files and rule size budgets |
+| Path                    | What                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `content/rules/`        | Global rules (`~/.claude/rules/`)                                                           |
+| `content/agents/`       | Subagents (`~/.claude/agents/`)                                                             |
+| `content/commands/`     | Slash commands (`~/.claude/commands/`)                                                      |
+| `modules/home-manager/` | The module: `ai.claude.*`, `ai.delta.*`                                                     |
+| `tests/`                | `nix flake check`: evaluates the module, checks its files, settings schema and rule budgets |
 
 The content is plain Markdown so other tools can reuse it; it's also exported
 as `lib.content`.

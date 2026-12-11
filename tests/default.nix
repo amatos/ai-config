@@ -169,6 +169,27 @@ in
     touch $out
   '';
 
+  # The settings this module generates, checked against SchemaStore's schema
+  # pinned to a commit. The schema allows unknown top-level keys, so a new
+  # Claude Code setting won't fail here, but a misspelled one won't either.
+  # To update: take the latest commit touching the file and refresh the hash.
+  settingsSchema =
+    let
+      schema = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/SchemaStore/schemastore/5e3e9063eb6dc7aec2bbe2cbbf851533610af7b7/src/schemas/json/claude-code-settings.json";
+        hash = "sha256-H7fVciYosxxgjKXC+GpD/7CSz+4yqbhzv6eAxuC4aT0=";
+      };
+      settings = (pkgs.formats.json { }).generate "settings.json" claude.settings;
+    in
+    pkgs.runCommand "ai-config-settings-schema"
+      {
+        nativeBuildInputs = [ pkgs.check-jsonschema ];
+      }
+      ''
+        check-jsonschema --schemafile ${schema} ${settings}
+        touch $out
+      '';
+
   markdownlint =
     pkgs.runCommand "ai-config-markdownlint"
       {
