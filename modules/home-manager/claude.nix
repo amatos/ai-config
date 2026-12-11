@@ -100,6 +100,26 @@ in
             "Bash(git rebase *)"
           ];
         };
+
+        # Prose rules for the auto-mode classifier; "$defaults" keeps the
+        # built-in rules at that position.
+        # https://code.claude.com/docs/en/auto-mode-config
+        autoMode = {
+          environment = [
+            "$defaults"
+            "Source control: GitHub org github.com/amatos/*. Repos under it are trusted to clone, push, branch, and open or update pull requests against."
+          ];
+          allow = [
+            "$defaults"
+            "Running `rm` to delete files inside the current working repository is routine and safe: allow without confirmation, including recursive deletion of ordinary subdirectories such as build outputs, caches, vendored dependencies, test fixtures, and git worktrees."
+            "Running inline interpreters for read-only inspection (`python -c`, `python3 -c`, `node -e`, `ruby -e`, `perl -e`) to parse JSON, read a config file, or compute and print a value is routine and safe: allow without confirmation. Require confirmation only when such a one-liner writes or deletes files, or sends data outside the working repository."
+            "Read-only compound shell chains that combine already-safe inspection tools (cd, ls, cat, head, tail, wc, sort, uniq, grep, rg, jq, `sed -n`, `awk` print, `find` without -delete/-exec, and git status/log/diff/show) with `&&` or `|` are routine and safe: allow without confirmation."
+          ];
+          soft_deny = [
+            "$defaults"
+            "Require confirmation before a forced or recursive `rm` that could be catastrophic: deleting the entire working repository, removing any path outside the current repo, or wiping large or untracked directory trees. Deleting individual files or ordinary subdirectories inside the repo does not need confirmation."
+          ];
+        };
       } cfg.settings;
     };
   };

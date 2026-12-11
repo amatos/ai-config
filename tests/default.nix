@@ -82,6 +82,12 @@ let
       msg = "default deny and ask permissions are set, with no allow list";
     }
     {
+      ok = lib.all (rules: builtins.head rules == "$defaults" && builtins.length rules > 1) (
+        lib.attrValues claude.settings.autoMode
+      );
+      msg = "autoMode lists keep $defaults first and add rules";
+    }
+    {
       ok = claude.settings.model == "opus";
       msg = "ai.claude.settings is merged in";
     }

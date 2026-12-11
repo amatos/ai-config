@@ -58,6 +58,9 @@ them.
   entries added through `/permissions` on every switch. Setting
   `permissions.deny` or `permissions.ask` in `ai.claude.settings` replaces that
   whole list.
+- Default `autoMode` classifier rules: trust the `amatos` GitHub org; allow
+  `rm` inside the repo, read-only interpreter one-liners and read-only shell
+  chains; ask before a catastrophic `rm`. Each list starts with `$defaults`.
 - `usageTracker.enable` (default: on macOS) installs `claude-usage-tracker`.
 
 ### `ai.delta`
