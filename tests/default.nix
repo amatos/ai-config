@@ -169,6 +169,18 @@ in
     touch $out
   '';
 
+  markdownlint =
+    pkgs.runCommand "ai-config-markdownlint"
+      {
+        nativeBuildInputs = [ pkgs.markdownlint-cli2 ];
+      }
+      ''
+        set -eu
+        cd ${self}
+        markdownlint-cli2 '**/*.md'
+        touch $out
+      '';
+
   delta = pkgs.runCommand "ai-config-delta" { } ''
     set -eu
     test "$(${zedDelta}/bin/zed-delta)" = delta

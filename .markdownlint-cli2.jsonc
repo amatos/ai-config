@@ -1,0 +1,10 @@
+{
+  "config": {
+    // Prose wraps however it reads best.
+    "MD013": false,
+    // Rules may carry an HTML comment, such as a source note.
+    "MD033": false,
+    // Agents and commands are prompts, not documents: no title heading.
+    "MD041": false
+  }
+}
