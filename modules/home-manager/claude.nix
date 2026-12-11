@@ -63,6 +63,11 @@ in
           pr = "";
         };
 
+        # Sonnet for day-to-day work; switch per session with `/model opus`.
+        model = "sonnet";
+        # Pinned so every machine matches; a /config change reverts on switch.
+        outputStyle = "Concise";
+
         # A small guardrail set, not a sandbox: Bash rules are prefix matches,
         # so a reordered command (`git push origin main --force`) gets past
         # them. No allow list on purpose. The settings merge replaces lists

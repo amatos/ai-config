@@ -74,6 +74,10 @@ let
       msg = "attribution defaults are set";
     }
     {
+      ok = claude.settings.outputStyle == "Concise";
+      msg = "outputStyle default is set";
+    }
+    {
       ok =
         builtins.elem "Read(~/.ssh/id_*)" claude.settings.permissions.deny
         && builtins.elem "Bash(git commit --no-verify *)" claude.settings.permissions.deny
