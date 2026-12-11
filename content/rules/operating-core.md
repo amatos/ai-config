@@ -10,3 +10,6 @@
 - **Environment output.** Never print or pipe the environment (`env`, `printenv`, `set`,
   `export -p`) or the output of a command that injects credentials into it; filtering does not
   make that output safe. Check a variable with a presence test, or print names only.
+- **Fix, don't silence.** Fix every warning, error and lint finding for real. Never disable,
+  skip or bypass the check that caught it (`--no-verify`, a lint-disable comment, a loosened
+  test) to route around a blocker; if the check itself is wrong, say so and ask.
