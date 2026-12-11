@@ -142,6 +142,33 @@ in
     touch $out
   '';
 
+  # Rules load into every session, so keep them small. Bytes stand in for
+  # tokens (about 4 bytes each): 8 KiB per rule is about 2,000 tokens, and
+  # 16 KiB for the always-on rules (no `paths:` frontmatter) about 4,000.
+  budget = pkgs.runCommand "ai-config-budget" { } ''
+    set -eu
+    perRule=8192
+    alwaysOnTotal=16384
+    total=0
+    for f in ${self.lib.content}/rules/*.md; do
+      size=$(wc -c < "$f")
+      if [ "$size" -gt "$perRule" ]; then
+        echo "$(basename "$f") is $size bytes; the limit is $perRule" >&2
+        exit 1
+      fi
+      # Path-scoped when the leading frontmatter block has a `paths:` key.
+      if ! awk 'NR == 1 && $0 != "---" { exit 1 } NR > 1 && $0 == "---" { exit 1 } /^paths:/ { found = 1; exit } END { exit !found }' "$f"; then
+        total=$((total + size))
+      fi
+    done
+    if [ "$total" -gt "$alwaysOnTotal" ]; then
+      echo "always-on rules total $total bytes; the limit is $alwaysOnTotal" >&2
+      exit 1
+    fi
+    echo "always-on rules: $total bytes"
+    touch $out
+  '';
+
   delta = pkgs.runCommand "ai-config-delta" { } ''
     set -eu
     test "$(${zedDelta}/bin/zed-delta)" = delta
