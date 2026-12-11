@@ -78,6 +78,10 @@ let
       msg = "outputStyle and cleanupPeriodDays defaults are set";
     }
     {
+      ok = claude.settings.modelSettings.claude-sonnet-5-5.effortLevel == "xhigh";
+      msg = "Sonnet 5.5 runs at xhigh effort";
+    }
+    {
       ok =
         builtins.elem "Read(~/.ssh/id_*)" claude.settings.permissions.deny
         && builtins.elem "Bash(git commit --no-verify *)" claude.settings.permissions.deny
