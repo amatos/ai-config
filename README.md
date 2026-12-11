@@ -53,6 +53,7 @@ them.
   Code adding `Co-Authored-By` trailers and "Generated with Claude Code" lines.
 - Defaults `model = "sonnet"` (use `/model opus` per session) and
   `outputStyle = "Concise"`; a `/config` change to either reverts on switch.
+  `cleanupPeriodDays = 180` keeps transcripts for usage analysis.
 - Default `permissions`: deny reading secrets (`.env`, SSH keys, AWS
   credentials, GnuPG), bypassing git hooks and a few catastrophic commands;
   ask before `git reset --hard`, force-push, `git clean -f` and `git rebase`.

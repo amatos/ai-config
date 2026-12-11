@@ -67,6 +67,8 @@ in
         model = "sonnet";
         # Pinned so every machine matches; a /config change reverts on switch.
         outputStyle = "Concise";
+        # Keep transcripts for 180 days instead of 30, for usage analysis.
+        cleanupPeriodDays = 180;
 
         # A small guardrail set, not a sandbox: Bash rules are prefix matches,
         # so a reordered command (`git push origin main --force`) gets past

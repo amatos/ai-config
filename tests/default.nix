@@ -74,8 +74,8 @@ let
       msg = "attribution defaults are set";
     }
     {
-      ok = claude.settings.outputStyle == "Concise";
-      msg = "outputStyle default is set";
+      ok = claude.settings.outputStyle == "Concise" && claude.settings.cleanupPeriodDays == 180;
+      msg = "outputStyle and cleanupPeriodDays defaults are set";
     }
     {
       ok =
