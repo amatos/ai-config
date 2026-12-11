@@ -62,6 +62,44 @@ in
           commit = "";
           pr = "";
         };
+
+        # A small guardrail set, not a sandbox: Bash rules are prefix matches,
+        # so a reordered command (`git push origin main --force`) gets past
+        # them. No allow list on purpose. The settings merge replaces lists
+        # rather than appending, so a Nix allow list would wipe entries added
+        # at runtime through /permissions on every switch.
+        permissions = {
+          deny = [
+            # Secrets
+            "Read(**/.env)"
+            "Read(**/.env.*)"
+            "Read(~/.ssh/id_*)"
+            "Read(~/.aws/credentials)"
+            "Read(~/.gnupg/**)"
+            # Bypassing git hooks
+            "Bash(git commit --no-verify *)"
+            "Bash(git commit -n *)"
+            "Bash(git push --no-verify *)"
+            "Bash(git config core.hooksPath *)"
+            "Bash(pre-commit uninstall *)"
+            # Catastrophic
+            "Bash(rm -rf /)"
+            "Bash(rm -rf ~)"
+            "Bash(sudo rm *)"
+            "Bash(sudo dd *)"
+            "Bash(mkfs*)"
+            "Bash(diskutil eraseDisk *)"
+          ];
+          ask = [
+            "Bash(git reset --hard)"
+            "Bash(git reset --hard *)"
+            "Bash(git push --force*)"
+            "Bash(git push -f *)"
+            "Bash(git clean -f*)"
+            "Bash(git rebase)"
+            "Bash(git rebase *)"
+          ];
+        };
       } cfg.settings;
     };
   };

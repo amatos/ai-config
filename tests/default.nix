@@ -74,6 +74,14 @@ let
       msg = "attribution defaults are set";
     }
     {
+      ok =
+        builtins.elem "Read(~/.ssh/id_*)" claude.settings.permissions.deny
+        && builtins.elem "Bash(git commit --no-verify *)" claude.settings.permissions.deny
+        && builtins.elem "Bash(git reset --hard)" claude.settings.permissions.ask
+        && !(claude.settings.permissions ? allow);
+      msg = "default deny and ask permissions are set, with no allow list";
+    }
+    {
       ok = claude.settings.model == "opus";
       msg = "ai.claude.settings is merged in";
     }

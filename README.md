@@ -51,6 +51,13 @@ them.
   Nix wins on the keys it sets, other keys are kept, and invalid JSON fails the
   switch. The defaults set `attribution` to empty strings, which stops Claude
   Code adding `Co-Authored-By` trailers and "Generated with Claude Code" lines.
+- Default `permissions`: deny reading secrets (`.env`, SSH keys, AWS
+  credentials, GnuPG), bypassing git hooks and a few catastrophic commands;
+  ask before `git reset --hard`, force-push, `git clean -f` and `git rebase`.
+  There is no allow list: the merge replaces lists, so one set here would wipe
+  entries added through `/permissions` on every switch. Setting
+  `permissions.deny` or `permissions.ask` in `ai.claude.settings` replaces that
+  whole list.
 - `usageTracker.enable` (default: on macOS) installs `claude-usage-tracker`.
 
 ### `ai.delta`
