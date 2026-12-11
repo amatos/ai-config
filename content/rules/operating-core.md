@@ -13,3 +13,5 @@
 - **Fix, don't silence.** Fix every warning, error and lint finding for real. Never disable,
   skip or bypass the check that caught it (`--no-verify`, a lint-disable comment, a loosened
   test) to route around a blocker; if the check itself is wrong, say so and ask.
+- **Denials stick.** A denied action stays denied: don't retry it through a subagent, a
+  different tool, or a reworded command. Ask, or change the plan.
