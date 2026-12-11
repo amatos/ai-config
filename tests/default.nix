@@ -74,6 +74,28 @@ let
       msg = "attribution defaults are set";
     }
     {
+      ok = claude.settings.outputStyle == "Concise" && claude.settings.cleanupPeriodDays == 180;
+      msg = "outputStyle and cleanupPeriodDays defaults are set";
+    }
+    {
+      ok =
+        builtins.elem "Read(~/.ssh/id_*)" claude.settings.permissions.deny
+        && builtins.elem "Bash(git commit --no-verify *)" claude.settings.permissions.deny
+        && builtins.elem "Bash(git reset --hard)" claude.settings.permissions.ask
+        && !(claude.settings.permissions ? allow);
+      msg = "default deny and ask permissions are set, with no allow list";
+    }
+    {
+      ok = lib.all (rules: builtins.head rules == "$defaults" && builtins.length rules > 1) (
+        lib.attrValues claude.settings.autoMode
+      );
+      msg = "autoMode lists keep $defaults first and add rules";
+    }
+    {
+      ok = lib.all (v: v == "off" || v == "name-only") (lib.attrValues claude.settings.skillOverrides);
+      msg = "skillOverrides only use off or name-only";
+    }
+    {
       ok = claude.settings.model == "opus";
       msg = "ai.claude.settings is merged in";
     }
@@ -119,6 +141,66 @@ in
     test ! -e "$home/.claude/settings.json"
     touch $out
   '';
+
+  # Rules load into every session, so keep them small. Bytes stand in for
+  # tokens (about 4 bytes each): 8 KiB per rule is about 2,000 tokens, and
+  # 16 KiB for the always-on rules (no `paths:` frontmatter) about 4,000.
+  budget = pkgs.runCommand "ai-config-budget" { } ''
+    set -eu
+    perRule=8192
+    alwaysOnTotal=16384
+    total=0
+    for f in ${self.lib.content}/rules/*.md; do
+      size=$(wc -c < "$f")
+      if [ "$size" -gt "$perRule" ]; then
+        echo "$(basename "$f") is $size bytes; the limit is $perRule" >&2
+        exit 1
+      fi
+      # Path-scoped when the leading frontmatter block has a `paths:` key.
+      if ! awk 'NR == 1 && $0 != "---" { exit 1 } NR > 1 && $0 == "---" { exit 1 } /^paths:/ { found = 1; exit } END { exit !found }' "$f"; then
+        total=$((total + size))
+      fi
+    done
+    if [ "$total" -gt "$alwaysOnTotal" ]; then
+      echo "always-on rules total $total bytes; the limit is $alwaysOnTotal" >&2
+      exit 1
+    fi
+    echo "always-on rules: $total bytes"
+    touch $out
+  '';
+
+  # The settings this module generates, checked against SchemaStore's schema
+  # pinned to a commit. The schema allows unknown top-level keys, so a new
+  # Claude Code setting won't fail here, but a misspelled one won't either.
+  # To update: take the latest commit touching the file and refresh the hash.
+  settingsSchema =
+    let
+      schema = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/SchemaStore/schemastore/5e3e9063eb6dc7aec2bbe2cbbf851533610af7b7/src/schemas/json/claude-code-settings.json";
+        hash = "sha256-H7fVciYosxxgjKXC+GpD/7CSz+4yqbhzv6eAxuC4aT0=";
+      };
+      settings = (pkgs.formats.json { }).generate "settings.json" claude.settings;
+    in
+    pkgs.runCommand "ai-config-settings-schema"
+      {
+        nativeBuildInputs = [ pkgs.check-jsonschema ];
+      }
+      ''
+        check-jsonschema --schemafile ${schema} ${settings}
+        touch $out
+      '';
+
+  markdownlint =
+    pkgs.runCommand "ai-config-markdownlint"
+      {
+        nativeBuildInputs = [ pkgs.markdownlint-cli2 ];
+      }
+      ''
+        set -eu
+        cd ${self}
+        markdownlint-cli2 '**/*.md'
+        touch $out
+      '';
 
   delta = pkgs.runCommand "ai-config-delta" { } ''
     set -eu

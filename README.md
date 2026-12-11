@@ -5,13 +5,13 @@ Shared configuration for AI coding tools, as a Home Manager module. Used by
 
 ## Layout
 
-| Path                    | What                                                        |
-| ----------------------- | ----------------------------------------------------------- |
-| `content/rules/`        | Global rules (`~/.claude/rules/`)                           |
-| `content/agents/`       | Subagents (`~/.claude/agents/`)                             |
-| `content/commands/`     | Slash commands (`~/.claude/commands/`)                      |
-| `modules/home-manager/` | The module: `ai.claude.*`, `ai.delta.*`                     |
-| `tests/`                | `nix flake check`: evaluates the module and checks its files |
+| Path                    | What                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `content/rules/`        | Global rules (`~/.claude/rules/`)                                                           |
+| `content/agents/`       | Subagents (`~/.claude/agents/`)                                                             |
+| `content/commands/`     | Slash commands (`~/.claude/commands/`)                                                      |
+| `modules/home-manager/` | The module: `ai.claude.*`, `ai.delta.*`                                                     |
+| `tests/`                | `nix flake check`: evaluates the module, checks its files, settings schema and rule budgets |
 
 The content is plain Markdown so other tools can reuse it; it's also exported
 as `lib.content`.
@@ -51,6 +51,21 @@ them.
   Nix wins on the keys it sets, other keys are kept, and invalid JSON fails the
   switch. The defaults set `attribution` to empty strings, which stops Claude
   Code adding `Co-Authored-By` trailers and "Generated with Claude Code" lines.
+- Defaults `model = "sonnet"` (use `/model opus` per session) and
+  `outputStyle = "Concise"`; a `/config` change to either reverts on switch.
+  `cleanupPeriodDays = 180` keeps transcripts for usage analysis.
+- Default `permissions`: deny reading secrets (`.env`, SSH keys, AWS
+  credentials, GnuPG), bypassing git hooks and a few catastrophic commands;
+  ask before `git reset --hard`, force-push, `git clean -f` and `git rebase`.
+  There is no allow list: the merge replaces lists, so one set here would wipe
+  entries added through `/permissions` on every switch. Setting
+  `permissions.deny` or `permissions.ask` in `ai.claude.settings` replaces that
+  whole list.
+- Default `autoMode` classifier rules: trust the `amatos` GitHub org; allow
+  `rm` inside the repo, read-only interpreter one-liners and read-only shell
+  chains; ask before a catastrophic `rm`. Each list starts with `$defaults`.
+- Default `skillOverrides` for skills synced from the claude.ai account: Cowork
+  and Google skills off, unused document and research skills name-only.
 - `usageTracker.enable` (default: on macOS) installs `claude-usage-tracker`.
 
 ### `ai.delta`
