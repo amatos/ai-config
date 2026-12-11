@@ -101,6 +101,28 @@ in
           ];
         };
 
+        # Skills synced from the claude.ai account that go unused here.
+        # "off" hides a skill; "name-only" keeps it callable but drops its
+        # description from every session's skill listing. Objects merge key by
+        # key, so overrides set at runtime survive a switch. Skills that the
+        # host tells the agent to load (browser, computer use, docs) are left
+        # alone.
+        skillOverrides = {
+          # Cowork-only, or needs Google connectors that aren't authorized.
+          "cowork-plugin-management:cowork-plugin-customizer" = "off";
+          "cowork-plugin-management:create-cowork-plugin" = "off";
+          "anthropic-skills:morning" = "off";
+          "anthropic-skills:google-workspace" = "off";
+          # Unused so far, but worth keeping callable.
+          "anthropic-skills:deep-research" = "name-only";
+          "anthropic-skills:docx" = "name-only";
+          "anthropic-skills:import-memory" = "name-only";
+          "anthropic-skills:pdf" = "name-only";
+          "anthropic-skills:pptx" = "name-only";
+          "anthropic-skills:skill-creator" = "name-only";
+          "anthropic-skills:xlsx" = "name-only";
+        };
+
         # Prose rules for the auto-mode classifier; "$defaults" keeps the
         # built-in rules at that position.
         # https://code.claude.com/docs/en/auto-mode-config

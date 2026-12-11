@@ -88,6 +88,10 @@ let
       msg = "autoMode lists keep $defaults first and add rules";
     }
     {
+      ok = lib.all (v: v == "off" || v == "name-only") (lib.attrValues claude.settings.skillOverrides);
+      msg = "skillOverrides only use off or name-only";
+    }
+    {
       ok = claude.settings.model == "opus";
       msg = "ai.claude.settings is merged in";
     }

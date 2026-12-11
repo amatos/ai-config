@@ -61,6 +61,8 @@ them.
 - Default `autoMode` classifier rules: trust the `amatos` GitHub org; allow
   `rm` inside the repo, read-only interpreter one-liners and read-only shell
   chains; ask before a catastrophic `rm`. Each list starts with `$defaults`.
+- Default `skillOverrides` for skills synced from the claude.ai account: Cowork
+  and Google skills off, unused document and research skills name-only.
 - `usageTracker.enable` (default: on macOS) installs `claude-usage-tracker`.
 
 ### `ai.delta`
