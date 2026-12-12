@@ -75,12 +75,24 @@ Installs `package` with its CLI renamed to `zed-delta`, since Delta's
 `bin/delta` clashes with the `delta` git pager. Delta's agents run Claude Code,
 so they use the `ai.claude` rules; Delta has no user config file of its own.
 
-## Developing
+## Workflow
 
-Test changes in a consumer without pushing:
+Nothing here runs on its own: a change reaches the machine only when the
+consumer (magnanix) is rebuilt.
 
-```sh
-darwin-rebuild switch --flake . --override-input ai-config path:$HOME/Developer/ai-config
-```
+1. Edit here: rules, agents and commands in `content/`, settings and defaults
+   in `modules/home-manager/`. Never edit the copies in `~/.claude/`; they are
+   read-only store symlinks.
+2. Run `nix flake check` and `nix fmt`.
+3. Try it before pushing, from the consumer's checkout:
 
-Run `nix flake check` and `nix fmt` before committing.
+   ```sh
+   darwin-rebuild switch --flake . --override-input ai-config path:$HOME/Developer/ai-config
+   ```
+
+4. Open a PR here and merge it. Then, in the consumer:
+
+   ```sh
+   nix flake update ai-config
+   darwin-rebuild switch --flake .
+   ```
