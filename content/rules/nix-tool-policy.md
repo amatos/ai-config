@@ -38,6 +38,15 @@ paths:
 5. **Never install globally**: Do not respond to a missing tool by installing it system-wide with pipx/pip/uv/brew;
    use the dev shell or a temporary Nix invocation, and update `flake.nix` when the tool is needed long term.
 
+## Git Hooks From the Dev Shell
+
+Some flake repos install their pre-commit hooks from the dev shell, through git-hooks.nix (cachix/git-hooks.nix).
+
+1. **Check first**: In a repo with a `flake.nix`, look for a git-hooks reference: a `git-hooks` input, or `pre-commit` in a dev shell's `shellHook`.
+2. **Enter the dev shell before the first commit**: Run `nix develop` (or `direnv exec . true`). Its `shellHook` installs the hooks and writes `.pre-commit-config.yaml`. Fresh clones and worktrees start with no hooks, so commits made before this skip every check.
+3. **Don't trust tracked files**: The generated `.pre-commit-config.yaml` is often gitignored. A search of tracked files won't show the linters the hooks run.
+4. **Catch up**: If commits already went in without hooks, run `nix develop --command pre-commit run --from-ref origin/main --to-ref HEAD` and fix what it finds.
+
 ## Nix-Specific Alternatives
 
 | Task | Use This | Not This |
