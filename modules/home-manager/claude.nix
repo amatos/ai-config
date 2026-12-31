@@ -133,6 +133,16 @@ in
           "anthropic-skills:xlsx" = "name-only";
         };
 
+        # Third-party plugins from their GitHub marketplace. They aren't
+        # pinned. They update themselves, so an upstream push reaches every
+        # machine. Objects merge key by key, so plugins added through /plugin
+        # survive a switch.
+        extraKnownMarketplaces.ponytail.source = {
+          source = "github";
+          repo = "DietrichGebert/ponytail";
+        };
+        enabledPlugins."ponytail@ponytail" = true;
+
         # Prose rules for the auto-mode classifier; "$defaults" keeps the
         # built-in rules at that position.
         # https://code.claude.com/docs/en/auto-mode-config

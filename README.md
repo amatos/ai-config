@@ -67,6 +67,8 @@ them.
   chains; ask before a catastrophic `rm`. Each list starts with `$defaults`.
 - Default `skillOverrides` for skills synced from the claude.ai account: Cowork
   and Google skills off, unused document and research skills name-only.
+- Enables the [ponytail](https://github.com/DietrichGebert/ponytail) plugin
+  from its GitHub marketplace. It isn't pinned and updates itself.
 - `usageTracker.enable` (default: on macOS) installs `claude-usage-tracker`.
 
 ### `ai.delta`
