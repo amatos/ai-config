@@ -54,6 +54,15 @@ in
       commandsDir = content + "/commands";
       rulesDir = content + "/rules";
 
+      # Third-party plugins, pinned to a release. To update, change the tag
+      # and the hash in a PR, after reading what changed upstream.
+      plugins.ponytail = pkgs.fetchFromGitHub {
+        owner = "DietrichGebert";
+        repo = "ponytail";
+        tag = "v5.4.0";
+        hash = "sha256-kNRJM+H0I8UQxFu32lFKUZIgwU7jwZzi5vlVH7XzuAg=";
+      };
+
       mutableSettings = true;
       settings = lib.recursiveUpdate {
         # Empty strings drop the Co-Authored-By commit trailer and the
@@ -133,15 +142,10 @@ in
           "anthropic-skills:xlsx" = "name-only";
         };
 
-        # Third-party plugins from their GitHub marketplace. They aren't
-        # pinned. They update themselves, so an upstream push reaches every
-        # machine. Objects merge key by key, so plugins added through /plugin
-        # survive a switch.
-        extraKnownMarketplaces.ponytail.source = {
-          source = "github";
-          repo = "DietrichGebert/ponytail";
-        };
-        enabledPlugins."ponytail@ponytail" = true;
+        # Turns off the marketplace copy of ponytail that an earlier version
+        # of this module enabled. The settings merge never removes a key, so
+        # only `false` stops it loading twice beside the pinned plugin.
+        enabledPlugins."ponytail@ponytail" = false;
 
         # Prose rules for the auto-mode classifier; "$defaults" keeps the
         # built-in rules at that position.

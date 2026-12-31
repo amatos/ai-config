@@ -141,6 +141,8 @@ in
         cmp "$f" "$home/.claude/$dir/$(basename "$f")"
       done
     done
+    # The pinned ponytail plugin is linked as a personal plugin.
+    test -e "$home/.claude/skills/ponytail/.claude-plugin/plugin.json"
     # settings.json is merged at activation, never linked.
     test ! -e "$home/.claude/settings.json"
     touch $out
